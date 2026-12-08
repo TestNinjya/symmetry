@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>線対称・点対称</title>
+<style>
+  * { box-sizing: border-box; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bar {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    background: #fff;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .pen-bar {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+    background: #fff;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .pen-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pen-label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #334155;
+  }
+  .color-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    position: relative;
+  }
+  .color-btn.selected {
+    border: 3px solid #0f172a;
+    transform: scale(1.1);
+  }
+  button, select {
+    padding: 7px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    background: #fff;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  .size-btn {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  button.active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+  }
+  button.active-red {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+  }
+  button.active-eraser {
+    background: #f59e0b;
+    color: #fff;
+    border-color: #d97706;
+  }
+  button.primary {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+  }
+  .free-bar {
+    width: 100%;
+    max-width: 760px;
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    background: #eff6ff;
+    padding: 8px 10px;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+  }
+  .canvas-box {
+    width: 100%;
+    max-width: 760px;
+    background: #fff;
+    border: 2px solid #94a3b8;
+    border-radius: 8px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #canvas {
+    display: block;
+    width: 100%;
+    height: 440px;
+    cursor: crosshair;
+  }
+  .move-bar {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    background: #fff;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  input[type="range"] {
+    flex: 1;
+  }
+  .memo-box {
+    width: 100%;
+    max-width: 760px;
+    margin-top: 10px;
+    background: #fff;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .memo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .memo-label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #334155;
+  }
+  .memo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .memo-actions button {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .memo-area-wrap {
+    position: relative;
+    width: 100%;
+    height: 140px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+  }
+  #memoArea {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 8px 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    border: none;
+    background: transparent;
+    resize: none;
+    z-index: 1;
+  }
+  #memoCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    z-index: 2;
+    pointer-events: none;
+    cursor: crosshair;
+  }
+  #memoCanvas.pen-active {
+    pointer-events: auto;
+  }
+  #resultBox {
+    width: 100%;
+    max-width: 760px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    border: 2px solid transparent;
+    display: none;
+  }
+  .ok {
+    display: block !important;
+    background: #dcfce7;
+    color: #166534;
+    border-color: #22c55e !important;
+  }
+  .ng {
+    display: block !important;
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #ef4444 !important;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+    }
+    .bar, .pen-bar, .free-bar, .move-bar, .memo-actions {
+      display: none !important;
+    }
+    .canvas-box, .memo-box {
+      border: 1px solid #64748b;
+      max-width: 100%;
+    }
+    .memo-area-wrap {
+      border: none;
+    }
+    #resultBox {
+      max-width: 100%;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <button id="btnLine" class="active" onclick="setMode('line')">線対称（線をかく）</button>
+  <button id="btnPoint" onclick="setMode('point')">点対称（点をかく）</button>
+  <button id="btnFreePen" onclick="setMode('freepen')">ペン（自由に手書き）</button>
+  <button id="btnEraser" onclick="setMode('eraser')">消しゴム</button>
+
+  <select id="shapeSelect" onchange="changeShape(this.value)">
+    <option value="isosceles">二等辺三角形</option>
+    <option value="equilateral">正三角形</option>
+    <option value="rectangle">長方形</option>
+    <option value="rhombus">ひし形</option>
+    <option value="parallelogram">平行四辺形</option>
+    <option value="trapezoid">台形（等脚台形）</option>
+    <option value="pentagon">正五角形</option>
+    <option value="hexagon">正六角形</option>
+    <option value="octagon">正八角形</option>
+    <option value="arrow">矢印</option>
+    <option value="star">星型</option>
+    <option value="cross">十字型</option>
+    <option value="windmill">風車・S字型</option>
+    <option value="lshape">L字型</option>
+    <option value="free">自分で図形をかく</option>
+  </select>
+
+  <button onclick="clearAxisOrPoint()">線・点を消す</button>
+  <button onclick="clearAll()">全部消す</button>
+  <button onclick="saveImage()">保存</button>
+  <button onclick="printSheet()">印刷</button>
+</div>
+
+<div class="pen-bar">
+  <div class="pen-group">
+    <span class="pen-label">色：</span>
+    <button class="color-btn selected" data-color="#dc2626" style="background:#dc2626;" title="赤" onclick="setPenColor('#dc2626', this)"></button>
+    <button class="color-btn" data-color="#eab308" style="background:#eab308;" title="黄" onclick="setPenColor('#eab308', this)"></button>
+    <button class="color-btn" data-color="#16a34a" style="background:#16a34a;" title="緑" onclick="setPenColor('#16a34a', this)"></button>
+    <button class="color-btn" data-color="#2563eb" style="background:#2563eb;" title="青" onclick="setPenColor('#2563eb', this)"></button>
+    <button class="color-btn" data-color="#9333ea" style="background:#9333ea;" title="紫" onclick="setPenColor('#9333ea', this)"></button>
+  </div>
+  <div class="pen-group">
+    <span class="pen-label">太さ：</span>
+    <button class="size-btn" data-size="2" onclick="setPenWidth(2, this)">細</button>
+    <button class="size-btn active" data-size="4" onclick="setPenWidth(4, this)">中</button>
+    <button class="size-btn" data-size="7" onclick="setPenWidth(7, this)">太</button>
+  </div>
+</div>
+
+<div class="free-bar" id="freeBar">
+  <span style="font-size:13px; font-weight:bold;">かく対象：</span>
+  <button id="btnTargetShape" class="active" onclick="setPenTarget('shape')">① 図形をかく</button>
+  <button id="btnTargetGuide" onclick="setPenTarget('guide')">② 対称の線をかく</button>
+</div>
+
+<div class="canvas-box">
+  <canvas id="canvas"></canvas>
+</div>
+
+<div class="move-bar">
+  <button class="primary" onclick="runTransform()">180°動かす</button>
+  <input id="angleSlider" type="range" min="0" max="180" value="0" oninput="onSlider(this.value)" />
+  <span id="angleText">0°</span>
+</div>
+
+<div id="resultBox"></div>
+
+<div class="memo-box">
+  <div class="memo-header">
+    <div class="memo-label">メモ欄（キーボード・ペン手書き・消しゴム対応）</div>
+    <div class="memo-actions">
+      <button id="btnMemoKeyboard" class="active" onclick="setMemoInputMode('keyboard')">キーボード</button>
+      <button id="btnMemoPen" onclick="setMemoInputMode('pen')">ペン手書き</button>
+      <button id="btnMemoEraser" onclick="setMemoInputMode('eraser')">消しゴム</button>
+      <button onclick="clearMemoPen()">手書きを全部消す</button>
+    </div>
+  </div>
+  <div class="memo-area-wrap">
+    <textarea id="memoArea" placeholder="キーボードで入力できます"></textarea>
+    <canvas id="memoCanvas"></canvas>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const resultBox = document.getElementById('resultBox');
+const memoArea = document.getElementById('memoArea');
+const memoCanvas = document.getElementById('memoCanvas');
+const mctx = memoCanvas.getContext('2d');
+
+const STEP = 20;
+
+let w = 760, h = 440;
+let mw = 738, mh = 140;
+
+let mode = 'line'; // 'line' | 'point' | 'freepen' | 'eraser'
+let prevSymMode = 'line';
+let shapeType = 'isosceles';
+let penTarget = 'guide'; // 'guide' | 'shape'
+
+let penColor = '#dc2626'; // 赤・黄・緑・青・紫
+let penWidth = 4;        // 2(細) / 4(中) / 7(太)
+
+function getEraserRadius() {
+  return Math.max(12, penWidth * 3 + 4);
+}
+
+let angle = 0;
+let animTimer = null;
+
+let guideLine = null;
+let centerPoint = null;
+// freeShapeStrokes: 各要素は { pts: [{x,y}, {x,y}], color, width }
+let freeShapeStrokes = [];
+// freeHandStrokes: 各要素は { pts: [{x,y}, ...], color, width }
+let freeHandStrokes = [];
+let currentStrokeObj = null;
+let hoverSnap = null;
+let eraserCursor = null;
+let drawing = false;
+
+// メモ欄のペン手書き・消しゴム状態
+let memoInputMode = 'keyboard'; // 'keyboard' | 'pen' | 'eraser'
+// memoStrokes: 各要素は { pts: [{x,y}, ...], color, width }
+let memoStrokes = [];
+let currentMemoStrokeObj = null;
+let memoDrawing = false;
+let memoEraserCursor = null;
+
+function setPenColor(color, btnEl) {
+  penColor = color;
+  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+  if (btnEl) btnEl.classList.add('selected');
+}
+
+function setPenWidth(widthVal, btnEl) {
+  penWidth = Number(widthVal);
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  render();
+  renderMemoPen();
+}
+
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  w = rect.width;
+  h = 440;
+  canvas.width = w * devicePixelRatio;
+  canvas.height = h * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+  const mRect = memoCanvas.parentElement.getBoundingClientRect();
+  mw = mRect.width;
+  mh = mRect.height;
+  memoCanvas.width = mw * devicePixelRatio;
+  memoCanvas.height = mh * devicePixelRatio;
+  mctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+  render();
+  renderMemoPen();
+}
+window.addEventListener('resize', resize);
+
+function eraseFromStrokeObjs(strokeObjs, pt, radius) {
+  const nextObjs = [];
+  for (const item of strokeObjs) {
+    const stroke = item.pts || item;
+    if (!stroke || stroke.length === 0) continue;
+    let segment = [];
+    for (let i = 0; i < stroke.length; i++) {
+      const p = stroke[i];
+      const dist = Math.hypot(p.x - pt.x, p.y - pt.y);
+      let segHit = false;
+      if (i > 0) {
+        segHit = distToSegment(pt, stroke[i - 1], p) <= radius;
+      }
+      if (dist <= radius || segHit) {
+        if (segment.length >= 2) {
+          nextObjs.push({ pts: segment, color: item.color || penColor, width: item.width || penWidth });
+        }
+        segment = [];
+      } else {
+        segment.push(p);
+      }
+    }
+    if (segment.length >= 2) {
+      nextObjs.push({ pts: segment, color: item.color || penColor, width: item.width || penWidth });
+    }
+  }
+  return nextObjs;
+}
+
+function applyMainEraser(pt) {
+  const r = getEraserRadius();
+  freeHandStrokes = eraseFromStrokeObjs(freeHandStrokes, pt, r);
+
+  if (shapeType === 'free' && freeShapeStrokes.length > 0) {
+    freeShapeStrokes = freeShapeStrokes.filter(item => {
+      const seg = item.pts || item;
+      if (seg.length < 2) return false;
+      return distToSegment(pt, seg[0], seg[1]) > r;
+    });
+  }
+
+  if (guideLine && distToSegment(pt, guideLine.p1, guideLine.p2) <= r) {
+    guideLine = null;
+  }
+  if (centerPoint && Math.hypot(pt.x - centerPoint.x, pt.y - centerPoint.y) <= r + 4) {
+    centerPoint = null;
+  }
+}
+
+function setMemoInputMode(m) {
+  memoInputMode = m;
+  const isCanvasActive = m === 'pen' || m === 'eraser';
+  document.getElementById('btnMemoKeyboard').classList.toggle('active', m === 'keyboard');
+  document.getElementById('btnMemoPen').classList.toggle('active', m === 'pen');
+  document.getElementById('btnMemoEraser').classList.toggle('active-eraser', m === 'eraser');
+  memoCanvas.classList.toggle('pen-active', isCanvasActive);
+  memoEraserCursor = null;
+  if (m === 'keyboard') {
+    memoArea.focus();
+  }
+  renderMemoPen();
+}
+
+function clearMemoPen() {
+  memoStrokes = [];
+  currentMemoStrokeObj = null;
+  renderMemoPen();
+}
+
+function getMemoPos(e) {
+  const rect = memoCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+memoCanvas.addEventListener('pointerdown', (e) => {
+  if (memoInputMode === 'keyboard') return;
+  memoDrawing = true;
+  const pt = getMemoPos(e);
+  if (memoInputMode === 'pen') {
+    currentMemoStrokeObj = { pts: [pt], color: penColor, width: penWidth };
+    memoStrokes.push(currentMemoStrokeObj);
+  } else if (memoInputMode === 'eraser') {
+    memoEraserCursor = pt;
+    memoStrokes = eraseFromStrokeObjs(memoStrokes, pt, getEraserRadius());
+  }
+  renderMemoPen();
+});
+
+memoCanvas.addEventListener('pointermove', (e) => {
+  const pt = getMemoPos(e);
+  if (memoInputMode === 'eraser') {
+    memoEraserCursor = pt;
+    if (memoDrawing) {
+      memoStrokes = eraseFromStrokeObjs(memoStrokes, pt, getEraserRadius());
+    }
+    renderMemoPen();
+    return;
+  }
+  if (!memoDrawing || memoInputMode !== 'pen' || !currentMemoStrokeObj) return;
+  currentMemoStrokeObj.pts.push(pt);
+  renderMemoPen();
+});
+
+memoCanvas.addEventListener('pointerleave', () => {
+  memoEraserCursor = null;
+  renderMemoPen();
+});
+
+window.addEventListener('pointerup', () => {
+  memoDrawing = false;
+});
+
+function drawMemoStrokesTo(targetCtx, offsetX = 0, offsetY = 0) {
+  if (!memoStrokes.length) return;
+  targetCtx.save();
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  memoStrokes.forEach(item => {
+    const stroke = item.pts || item;
+    if (!stroke.length) return;
+    targetCtx.strokeStyle = item.color || '#0f172a';
+    targetCtx.lineWidth = item.width || 3;
+    targetCtx.beginPath();
+    stroke.forEach((p, i) => {
+      const x = p.x + offsetX;
+      const y = p.y + offsetY;
+      if (i === 0) targetCtx.moveTo(x, y);
+      else targetCtx.lineTo(x, y);
+    });
+    targetCtx.stroke();
+  });
+  targetCtx.restore();
+}
+
+function renderMemoPen() {
+  mctx.clearRect(0, 0, mw, mh);
+  drawMemoStrokesTo(mctx, 0, 0);
+
+  if (memoInputMode === 'eraser' && memoEraserCursor) {
+    mctx.save();
+    mctx.beginPath();
+    mctx.arc(memoEraserCursor.x, memoEraserCursor.y, getEraserRadius(), 0, Math.PI * 2);
+    mctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+    mctx.fill();
+    mctx.strokeStyle = '#d97706';
+    mctx.lineWidth = 1.5;
+    mctx.stroke();
+    mctx.restore();
+  }
+}
+
+function drawGridTo(targetCtx) {
+  const cx = Math.round(w / 2);
+  const cy = Math.round(h / 2);
+
+  targetCtx.save();
+  targetCtx.strokeStyle = '#e2e8f0';
+  targetCtx.lineWidth = 1;
+
+  for (let x = cx % STEP; x <= w; x += STEP) {
+    targetCtx.beginPath();
+    targetCtx.moveTo(x + 0.5, 0);
+    targetCtx.lineTo(x + 0.5, h);
+    targetCtx.stroke();
+  }
+  for (let y = cy % STEP; y <= h; y += STEP) {
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, y + 0.5);
+    targetCtx.lineTo(w, y + 0.5);
+    targetCtx.stroke();
+  }
+  targetCtx.restore();
+}
+
+function getPresetPoly(type) {
+  switch (type) {
+    case 'isosceles':
+      return [[{ x: 0, y: -120 }, { x: 100, y: 100 }, { x: -100, y: 100 }]];
+    case 'equilateral': {
+      const r = 120;
+      const pts = [];
+      for (let i = 0; i < 3; i++) {
+        const a = (Math.PI * 2 / 3) * i - Math.PI / 2;
+        pts.push({ x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) });
+      }
+      return [pts];
+    }
+    case 'rectangle':
+      return [[{ x: -140, y: -80 }, { x: 140, y: -80 }, { x: 140, y: 80 }, { x: -140, y: 80 }]];
+    case 'rhombus':
+      return [[{ x: 0, y: -120 }, { x: 140, y: 0 }, { x: 0, y: 120 }, { x: -140, y: 0 }]];
+    case 'parallelogram':
+      return [[{ x: -60, y: -80 }, { x: 120, y: -80 }, { x: 60, y: 80 }, { x: -120, y: 80 }]];
+    case 'trapezoid':
+      return [[{ x: -60, y: -80 }, { x: 60, y: -80 }, { x: 140, y: 80 }, { x: -140, y: 80 }]];
+    case 'pentagon': {
+      const pts = [];
+      for (let i = 0; i < 5; i++) {
+        const a = (Math.PI * 2 / 5) * i - Math.PI / 2;
+        pts.push({ x: Math.round(Math.cos(a) * 120), y: Math.round(Math.sin(a) * 120) });
+      }
+      return [pts];
+    }
+    case 'hexagon': {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 2;
+        pts.push({ x: Math.round(Math.cos(a) * 120), y: Math.round(Math.sin(a) * 120) });
+      }
+      return [pts];
+    }
+    case 'octagon': {
+      const pts = [];
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i - Math.PI / 8;
+        pts.push({ x: Math.round(Math.cos(a) * 120), y: Math.round(Math.sin(a) * 120) });
+      }
+      return [pts];
+    }
+    case 'arrow':
+      return [[
+        { x: 0, y: -120 }, { x: 100, y: -20 }, { x: 40, y: -20 },
+        { x: 40, y: 120 }, { x: -40, y: 120 }, { x: -40, y: -20 }, { x: -100, y: -20 }
+      ]];
+    case 'star': {
+      const pts = [];
+      const outerR = 130, innerR = 50;
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (Math.PI / 5) * i - Math.PI / 2;
+        pts.push({ x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) });
+      }
+      return [pts];
+    }
+    case 'cross':
+      return [[
+        { x: -40, y: -120 }, { x: 40, y: -120 }, { x: 40, y: -40 }, { x: 120, y: -40 },
+        { x: 120, y: 40 }, { x: 40, y: 40 }, { x: 40, y: 120 }, { x: -40, y: 120 },
+        { x: -40, y: 40 }, { x: -120, y: 40 }, { x: -120, y: -40 }, { x: -40, y: -40 }
+      ]];
+    case 'windmill':
+      return [[
+        { x: -20, y: -120 }, { x: 80, y: -120 }, { x: 80, y: -40 }, { x: 20, y: -40 },
+        { x: 20, y: 40 }, { x: 100, y: 40 }, { x: 100, y: 120 }, { x: -20, y: 120 },
+        { x: -20, y: 40 }, { x: -100, y: 40 }, { x: -100, y: -40 }, { x: -20, y: -40 }
+      ]];
+    case 'lshape':
+      return [[
+        { x: -100, y: -120 }, { x: -20, y: -120 }, { x: -20, y: 40 },
+        { x: 100, y: 40 }, { x: 100, y: 120 }, { x: -100, y: 120 }
+      ]];
+    default:
+      return [];
+  }
+}
+
+function getBasePolys() {
+  if (shapeType === 'free') return freeShapeStrokes.map(item => item.pts || item);
+  const cx = Math.round(w / 2), cy = Math.round(h / 2);
+  return getPresetPoly(shapeType).map(poly => poly.map(p => ({ x: p.x + cx, y: p.y + cy })));
+}
+
+function snapPoint(rawPt) {
+  const polys = getBasePolys();
+  const candidates = [];
+
+  polys.forEach(poly => {
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      candidates.push({ x: a.x, y: a.y, type: 'vertex' });
+      const b = poly[(i + 1) % poly.length];
+      if (b && (a.x !== b.x || a.y !== b.y)) {
+        candidates.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, type: 'vertex' });
+      }
+    }
+  });
+
+  let bestVertex = null;
+  let bestVertexDist = 14;
+  for (const c of candidates) {
+    const d = Math.hypot(rawPt.x - c.x, rawPt.y - c.y);
+    if (d <= bestVertexDist) {
+      bestVertexDist = d;
+      bestVertex = c;
+    }
+  }
+  if (bestVertex) return bestVertex;
+
+  const cx = Math.round(w / 2);
+  const cy = Math.round(h / 2);
+  const gx = cx + Math.round((rawPt.x - cx) / STEP) * STEP;
+  const gy = cy + Math.round((rawPt.y - cy) / STEP) * STEP;
+  return { x: gx, y: gy, type: 'grid' };
+}
+
+function updateFreeBarButtons() {
+  const btnShape = document.getElementById('btnTargetShape');
+  const btnGuide = document.getElementById('btnTargetGuide');
+  const activeSym = getActiveSymMode();
+  btnGuide.textContent = activeSym === 'line' ? '② 対称の線をかく' : '② 対称の点をかく';
+
+  if (penTarget === 'shape' && (mode === 'line' || mode === 'point')) {
+    btnShape.className = 'active';
+    btnGuide.className = '';
+  } else if (mode === 'line' || mode === 'point') {
+    btnShape.className = '';
+    btnGuide.className = activeSym === 'line' ? 'active-red' : 'primary';
+  } else {
+    btnShape.className = '';
+    btnGuide.className = '';
+  }
+}
+
+function setMode(m) {
+  if (m === 'line' || m === 'point') {
+    prevSymMode = m;
+  }
+  mode = m;
+  eraserCursor = null;
+  hoverSnap = null;
+  stopAnim();
+  angle = 0;
+  document.getElementById('angleSlider').value = 0;
+  document.getElementById('angleText').textContent = '0°';
+
+  document.getElementById('btnLine').classList.toggle('active', mode === 'line');
+  document.getElementById('btnPoint').classList.toggle('active', mode === 'point');
+  document.getElementById('btnFreePen').classList.toggle('active', mode === 'freepen');
+  document.getElementById('btnEraser').classList.toggle('active-eraser', mode === 'eraser');
+
+  if (shapeType === 'free' && (mode === 'line' || mode === 'point')) {
+    penTarget = 'guide';
+  }
+  updateFreeBarButtons();
+  hideResult();
+  render();
+}
+
+function changeShape(val) {
+  shapeType = val;
+  stopAnim();
+  angle = 0;
+  document.getElementById('angleSlider').value = 0;
+  document.getElementById('angleText').textContent = '0°';
+
+  const freeBar = document.getElementById('freeBar');
+  if (shapeType === 'free') {
+    freeBar.style.display = 'flex';
+    penTarget = 'shape';
+    if (mode === 'freepen' || mode === 'eraser') {
+      setMode(prevSymMode);
+      return;
+    }
+    updateFreeBarButtons();
+  } else {
+    freeBar.style.display = 'none';
+    penTarget = 'guide';
+  }
+  hideResult();
+  render();
+}
+
+function setPenTarget(target) {
+  penTarget = target;
+  if (mode === 'freepen' || mode === 'eraser') {
+    setMode(prevSymMode);
+    return;
+  }
+  updateFreeBarButtons();
+}
+
+function clearAxisOrPoint() {
+  stopAnim();
+  angle = 0;
+  document.getElementById('angleSlider').value = 0;
+  document.getElementById('angleText').textContent = '0°';
+  guideLine = null;
+  centerPoint = null;
+  freeHandStrokes = [];
+  hideResult();
+  render();
+}
+
+function clearAll() {
+  clearAxisOrPoint();
+  memoArea.value = '';
+  clearMemoPen();
+  if (shapeType === 'free') {
+    freeShapeStrokes = [];
+    penTarget = 'shape';
+    updateFreeBarButtons();
+  }
+  render();
+}
+
+function hideResult() {
+  resultBox.className = '';
+  resultBox.style.display = 'none';
+  resultBox.textContent = '';
+}
+
+function getPointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  stopAnim();
+  angle = 0;
+  document.getElementById('angleSlider').value = 0;
+  document.getElementById('angleText').textContent = '0°';
+  hideResult();
+
+  drawing = true;
+  const rawPt = getPointerPos(e);
+
+  if (mode === 'eraser') {
+    hoverSnap = null;
+    eraserCursor = rawPt;
+    applyMainEraser(rawPt);
+    render();
+    return;
+  }
+
+  if (mode === 'freepen') {
+    hoverSnap = null;
+    currentStrokeObj = { pts: [rawPt], color: penColor, width: penWidth };
+    freeHandStrokes.push(currentStrokeObj);
+    render();
+    return;
+  }
+
+  const snapped = snapPoint(rawPt);
+  hoverSnap = snapped;
+
+  if (shapeType === 'free' && penTarget === 'shape') {
+    currentStrokeObj = {
+      pts: [{ x: snapped.x, y: snapped.y }, { x: snapped.x, y: snapped.y }],
+      color: penColor,
+      width: penWidth
+    };
+    freeShapeStrokes.push(currentStrokeObj);
+  } else if (mode === 'line') {
+    guideLine = {
+      p1: { x: snapped.x, y: snapped.y },
+      p2: { x: snapped.x, y: snapped.y },
+      color: penColor,
+      width: penWidth
+    };
+  } else {
+    centerPoint = { x: snapped.x, y: snapped.y, color: penColor, width: penWidth };
+  }
+  render();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const rawPt = getPointerPos(e);
+
+  if (mode === 'eraser') {
+    hoverSnap = null;
+    eraserCursor = rawPt;
+    if (drawing) {
+      applyMainEraser(rawPt);
+    }
+    render();
+    return;
+  }
+
+  if (mode === 'freepen') {
+    hoverSnap = null;
+    if (!drawing || !currentStrokeObj) return;
+    currentStrokeObj.pts.push(rawPt);
+    render();
+    return;
+  }
+
+  const snapped = snapPoint(rawPt);
+  hoverSnap = snapped;
+
+  if (!drawing) {
+    render();
+    return;
+  }
+
+  if (shapeType === 'free' && penTarget === 'shape' && currentStrokeObj) {
+    currentStrokeObj.pts[1] = { x: snapped.x, y: snapped.y };
+  } else if (mode === 'line' && guideLine) {
+    guideLine.p2 = { x: snapped.x, y: snapped.y };
+  } else {
+    centerPoint = { x: snapped.x, y: snapped.y, color: penColor, width: penWidth };
+  }
+  render();
+});
+
+canvas.addEventListener('pointerleave', () => {
+  hoverSnap = null;
+  eraserCursor = null;
+  render();
+});
+
+window.addEventListener('pointerup', () => {
+  drawing = false;
+  render();
+});
+
+function getValidLine() {
+  if (!guideLine) return null;
+  const len = Math.hypot(guideLine.p2.x - guideLine.p1.x, guideLine.p2.y - guideLine.p1.y);
+  if (len < 10) return null;
+  return guideLine;
+}
+
+function foldPoint(pt, line, deg) {
+  if (!line) return { ...pt };
+  const dx = line.p2.x - line.p1.x;
+  const dy = line.p2.y - line.p1.y;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return { ...pt };
+  const t = ((pt.x - line.p1.x) * dx + (pt.y - line.p1.y) * dy) / lenSq;
+  const hx = line.p1.x + t * dx;
+  const hy = line.p1.y + t * dy;
+  const factor = Math.cos((deg * Math.PI) / 180);
+  return {
+    x: hx + (pt.x - hx) * factor,
+    y: hy + (pt.y - hy) * factor
+  };
+}
+
+function rotatePoint(pt, center, deg) {
+  if (!center) return { ...pt };
+  const rad = (deg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const dx = pt.x - center.x;
+  const dy = pt.y - center.y;
+  return {
+    x: center.x + dx * cos - dy * sin,
+    y: center.y + dx * sin + dy * cos
+  };
+}
+
+function getActiveSymMode() {
+  return (mode === 'freepen' || mode === 'eraser') ? prevSymMode : mode;
+}
+
+function transformPoint(pt, deg) {
+  const sym = getActiveSymMode();
+  if (sym === 'line') return foldPoint(pt, getValidLine(), deg);
+  return rotatePoint(pt, centerPoint, deg);
+}
+
+function checkAnswer() {
+  const polys = getBasePolys();
+  const allPts = polys.flat();
+  if (allPts.length === 0) {
+    showResult(false, '先に図形をかいてから動かしてみよう');
+    return;
+  }
+
+  const sym = getActiveSymMode();
+  if (sym === 'line' && !getValidLine()) {
+    showResult(false, 'ちがうみたい：対称の線をひいてみよう');
+    return;
+  }
+  if (sym === 'point' && !centerPoint) {
+    showResult(false, 'ちがうみたい：対称の中心の点をかいてみよう');
+    return;
+  }
+
+  const tol = 10;
+  let matchedCount = 0;
+
+  for (const pt of allPts) {
+    const tPt = transformPoint(pt, 180);
+    let hit = false;
+    for (const poly of polys) {
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        if (distToSegment(tPt, a, b) <= tol) {
+          hit = true;
+          break;
+        }
+      }
+      if (hit) break;
+    }
+    if (hit) matchedCount++;
+  }
+
+  const isCorrect = (matchedCount / allPts.length) >= 0.9;
+
+  if (isCorrect) {
+    showResult(true, sym === 'line'
+      ? 'せいかい！この線で折るとぴったり重なるよ'
+      : 'せいかい！この点を中心に180°回すとぴったり重なるよ');
+  } else {
+    showResult(false, sym === 'line'
+      ? 'ちがうみたい：この線では折ってもぴったり重ならないよ'
+      : 'ちがうみたい：この点を中心に180°回してもぴったり重ならないよ');
+  }
+}
+
+function distToSegment(p, v, w) {
+  const l2 = (v.x - w.x) ** 2 + (v.y - w.y) ** 2;
+  if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+  let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
+}
+
+function showResult(ok, msg) {
+  resultBox.textContent = msg;
+  resultBox.className = ok ? 'ok' : 'ng';
+}
+
+function onSlider(val) {
+  stopAnim();
+  angle = Number(val);
+  document.getElementById('angleText').textContent = Math.round(angle) + '°';
+  render();
+  if (angle >= 178) checkAnswer();
+}
+
+function runTransform() {
+  stopAnim();
+  angle = 0;
+  hideResult();
+  animTimer = setInterval(() => {
+    angle += 4;
+    if (angle >= 180) {
+      angle = 180;
+      stopAnim();
+      checkAnswer();
+    }
+    document.getElementById('angleSlider').value = angle;
+    document.getElementById('angleText').textContent = Math.round(angle) + '°';
+    render();
+  }, 16);
+}
+
+function stopAnim() {
+  if (animTimer) {
+    clearInterval(animTimer);
+    animTimer = null;
+  }
+}
+
+function drawPolySetTo(targetCtx, polys, deg, strokeStyle, fillStyle, isOpen, customWidth) {
+  targetCtx.save();
+  targetCtx.strokeStyle = strokeStyle;
+  targetCtx.fillStyle = fillStyle || 'transparent';
+  targetCtx.lineWidth = customWidth || 3;
+  targetCtx.lineJoin = 'round';
+  targetCtx.lineCap = 'round';
+
+  polys.forEach(poly => {
+    if (!poly.length) return;
+    targetCtx.beginPath();
+    poly.forEach((rawPt, idx) => {
+      const pt = deg > 0 ? transformPoint(rawPt, deg) : rawPt;
+      if (idx === 0) targetCtx.moveTo(pt.x, pt.y);
+      else targetCtx.lineTo(pt.x, pt.y);
+    });
+    if (!isOpen) {
+      targetCtx.closePath();
+      if (fillStyle) targetCtx.fill();
+    }
+    targetCtx.stroke();
+  });
+  targetCtx.restore();
+}
+
+function renderSceneTo(targetCtx, includeHover) {
+  targetCtx.fillStyle = '#ffffff';
+  targetCtx.fillRect(0, 0, w, h);
+  drawGridTo(targetCtx);
+
+  const isOpen = shapeType === 'free';
+  const sym = getActiveSymMode();
+
+  if (isOpen) {
+    freeShapeStrokes.forEach(item => {
+      const poly = item.pts || item;
+      const c = item.color || '#0f172a';
+      const lw = item.width || 3;
+      drawPolySetTo(targetCtx, [poly], 0, c, null, true, lw);
+      if (angle > 0) {
+        drawPolySetTo(targetCtx, [poly], angle, sym === 'line' ? '#dc2626' : '#2563eb', null, true, lw);
+      }
+    });
+  } else {
+    const polys = getBasePolys();
+    drawPolySetTo(targetCtx, polys, 0, '#0f172a', 'rgba(15, 23, 42, 0.08)', false, 3);
+    if (angle > 0) {
+      drawPolySetTo(
+        targetCtx,
+        polys,
+        angle,
+        sym === 'line' ? '#dc2626' : '#2563eb',
+        sym === 'line' ? 'rgba(220, 38, 38, 0.14)' : 'rgba(37, 99, 235, 0.14)',
+        false,
+        3
+      );
+    }
+  }
+
+  if (freeHandStrokes.length > 0) {
+    targetCtx.save();
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    freeHandStrokes.forEach(item => {
+      const stroke = item.pts || item;
+      if (!stroke.length) return;
+      targetCtx.strokeStyle = item.color || '#0f766e';
+      targetCtx.lineWidth = item.width || 3;
+      targetCtx.beginPath();
+      stroke.forEach((p, i) => {
+        if (i === 0) targetCtx.moveTo(p.x, p.y);
+        else targetCtx.lineTo(p.x, p.y);
+      });
+      targetCtx.stroke();
+    });
+    targetCtx.restore();
+  }
+
+  if (includeHover && hoverSnap) {
+    targetCtx.save();
+    targetCtx.beginPath();
+    targetCtx.arc(hoverSnap.x, hoverSnap.y, hoverSnap.type === 'vertex' ? 7 : 5, 0, Math.PI * 2);
+    targetCtx.strokeStyle = hoverSnap.type === 'vertex' ? '#f59e0b' : '#64748b';
+    targetCtx.lineWidth = 2;
+    targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  if (includeHover && mode === 'eraser' && eraserCursor) {
+    targetCtx.save();
+    targetCtx.beginPath();
+    targetCtx.arc(eraserCursor.x, eraserCursor.y, getEraserRadius(), 0, Math.PI * 2);
+    targetCtx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+    targetCtx.fill();
+    targetCtx.strokeStyle = '#d97706';
+    targetCtx.lineWidth = 1.5;
+    targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  if (guideLine) {
+    const lColor = guideLine.color || '#dc2626';
+    const lWidth = guideLine.width || 3;
+    targetCtx.save();
+    targetCtx.strokeStyle = lColor;
+    targetCtx.lineWidth = lWidth;
+    targetCtx.lineCap = 'round';
+    targetCtx.beginPath();
+    targetCtx.moveTo(guideLine.p1.x, guideLine.p1.y);
+    targetCtx.lineTo(guideLine.p2.x, guideLine.p2.y);
+    targetCtx.stroke();
+
+    [guideLine.p1, guideLine.p2].forEach(p => {
+      targetCtx.fillStyle = lColor;
+      targetCtx.beginPath();
+      targetCtx.arc(p.x, p.y, Math.max(4, lWidth), 0, Math.PI * 2);
+      targetCtx.fill();
+    });
+    targetCtx.restore();
+  }
+
+  if (centerPoint) {
+    const pColor = centerPoint.color || '#2563eb';
+    const pRadius = Math.max(6, (centerPoint.width || 4) + 2);
+    targetCtx.save();
+    targetCtx.fillStyle = pColor;
+    targetCtx.beginPath();
+    targetCtx.arc(centerPoint.x, centerPoint.y, pRadius, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.restore();
+  }
+}
+
+function render() {
+  ctx.clearRect(0, 0, w, h);
+  renderSceneTo(ctx, true);
+}
+
+function saveImage() {
+  const hasResult = resultBox.style.display === 'block' && resultBox.textContent;
+  const memoText = memoArea.value.trim();
+  const memoLines = memoText ? memoText.split('\n') : [];
+  const hasMemoPen = memoStrokes.some(s => (s.pts || s).length > 0);
+
+  const resultH = hasResult ? 44 : 0;
+  const textLinesH = memoLines.length > 0 ? memoLines.length * 22 : 0;
+  const penAreaH = hasMemoPen ? mh : 0;
+  const hasAnyMemo = memoLines.length > 0 || hasMemoPen;
+  const memoH = hasAnyMemo ? 28 + textLinesH + penAreaH + (memoLines.length > 0 && hasMemoPen ? 8 : 0) : 0;
+  const totalH = h + resultH + memoH;
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = w * 2;
+  outCanvas.height = totalH * 2;
+  const octx = outCanvas.getContext('2d');
+  octx.setTransform(2, 0, 0, 2, 0, 0);
+
+  octx.fillStyle = '#ffffff';
+  octx.fillRect(0, 0, w, totalH);
+  renderSceneTo(octx, false);
+
+  let curY = h;
+
+  if (hasResult) {
+    const isOk = resultBox.classList.contains('ok');
+    octx.fillStyle = isOk ? '#dcfce7' : '#fee2e2';
+    octx.fillRect(0, curY, w, resultH);
+    octx.fillStyle = isOk ? '#166534' : '#991b1b';
+    octx.font = 'bold 15px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+    octx.textBaseline = 'middle';
+    octx.fillText(resultBox.textContent, 14, curY + resultH / 2);
+    curY += resultH;
+  }
+
+  if (hasAnyMemo) {
+    octx.fillStyle = '#f8fafc';
+    octx.fillRect(0, curY, w, memoH);
+    octx.strokeStyle = '#cbd5e1';
+    octx.lineWidth = 1;
+    octx.beginPath();
+    octx.moveTo(0, curY + 0.5);
+    octx.lineTo(w, curY + 0.5);
+    octx.stroke();
+
+    octx.fillStyle = '#334155';
+    octx.font = 'bold 13px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+    octx.textBaseline = 'top';
+    octx.fillText('メモ：', 14, curY + 8);
+
+    let contentY = curY + 26;
+    if (memoLines.length > 0) {
+      octx.fillStyle = '#0f172a';
+      octx.font = '14px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+      memoLines.forEach((line, idx) => {
+        octx.fillText(line, 14, contentY + idx * 22);
+      });
+      contentY += textLinesH + 8;
+    }
+
+    if (hasMemoPen) {
+      drawMemoStrokesTo(octx, 14, contentY);
+    }
+  }
+
+  const link = document.createElement('a');
+  link.download = 'taishou.png';
+  link.href = outCanvas.toDataURL('image/png');
+  link.click();
+}
+
+function printSheet() {
+  window.print();
+}
+
+resize();
+</script>
+</body>
+</html>
